@@ -78,7 +78,6 @@ from .const import (
     DEFAULT_USE_UKF_AREA_SELECTION,
     DOMAIN,
     DOMAIN_GOOGLEFINDMY,
-    EVIDENCE_WINDOW_SECONDS,
     MATURE_PROFILE_MIN_PAIRS,
     PRUNE_MAX_COUNT,
     PRUNE_TIME_DEFAULT,
@@ -89,6 +88,7 @@ from .const import (
     SAVEOUT_COOLDOWN,
     SIGNAL_DEVICE_NEW,
     SIGNAL_SCANNERS_CHANGED,
+    TRAINING_EVIDENCE_WINDOW_SECONDS,
     UPDATE_INTERVAL,
 )
 from .correlation import AreaProfile, CorrelationStore, RoomProfile
@@ -1194,7 +1194,7 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
                 advert.rssi is not None
                 and advert.scanner_address is not None
                 and advert.stamp is not None
-                and nowstamp - advert.stamp < EVIDENCE_WINDOW_SECONDS
+                and nowstamp - advert.stamp < TRAINING_EVIDENCE_WINDOW_SECONDS
             ):
                 rssi_readings[advert.scanner_address] = advert.rssi
                 current_stamps[advert.scanner_address] = advert.stamp

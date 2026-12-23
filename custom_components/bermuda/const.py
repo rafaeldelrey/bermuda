@@ -88,6 +88,12 @@ DISTANCE_RETENTION_SECONDS: Final = AREA_RETENTION_SECONDS
 # Distance is retained only when the winning scanner/area remain the same within this window.
 # Evidence window for adverts to participate in selection/fallback. Prevents immortal stale adverts.
 EVIDENCE_WINDOW_SECONDS: Final = AREA_RETENTION_SECONDS
+# Freshness window for the readings that fingerprint training records. Training means
+# "the device is HERE NOW", so a scanner whose last reading of the device is older than
+# this must not contribute: with the 15-minute selection window above, a scanner that
+# cannot hear the device in the trained room kept feeding the reading it took in the
+# previous room into every sample of the new fingerprint.
+TRAINING_EVIDENCE_WINDOW_SECONDS: Final = 20.0
 CROSS_FLOOR_MIN_HISTORY: Final = 8  # Minimum history length before cross-floor wins via historical checks.
 SAME_FLOOR_MIN_HISTORY: Final = 3  # Minimum history length before same-floor wins can occur.
 SAME_FLOOR_STREAK: Final = 4  # Consecutive wins needed before applying a same-floor switch.
