@@ -54,6 +54,12 @@ DUMP_DEVICES_SCHEMA = vol.Schema(
     }
 )
 RESET_ROOM_AUTO_LEARNING_SCHEMA = vol.Schema({vol.Required("area_id"): vol.All(cv.ensure_list, [cv.string])})
+RESET_DEVICE_AREA_TRAINING_SCHEMA = vol.Schema(
+    {
+        vol.Required("address"): cv.string,
+        vol.Required("area_id"): vol.All(cv.ensure_list, [cv.string]),
+    }
+)
 
 # Attempts to copy a container that another thread mutates while it is copied.
 _COPY_ATTEMPTS = 3
@@ -433,6 +439,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def _reset_room_auto_learning(call: ServiceCall) -> ServiceResponse:
         return await _coordinator().service_reset_room_auto_learning(call)
 
+    async def _reset_device_area_training(call: ServiceCall) -> ServiceResponse:
+        return await _coordinator().service_reset_device_area_training(call)
+
     # Admin only: reset_room_auto_learning deletes learned data, dump_devices
     # exposes every address. Automations run without a user and stay allowed.
     async_register_admin_service(
@@ -444,6 +453,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         "reset_room_auto_learning",
         _reset_room_auto_learning,
         RESET_ROOM_AUTO_LEARNING_SCHEMA,
+        SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        "reset_device_area_training",
+        _reset_device_area_training,
+        RESET_DEVICE_AREA_TRAINING_SCHEMA,
         SupportsResponse.OPTIONAL,
     )
 
@@ -495,6 +512,25 @@ class BermudaServiceHandler:
 
         """
         removed = await self.coordinator.async_reset_room_auto_learning(list(call.data["area_id"]))
+        return cast("ServiceResponse", removed)
+
+    async def async_reset_device_area_training(self, call: ServiceCall) -> ServiceResponse:
+        """
+        Remove one device's fingerprint for the given areas.
+
+        Args:
+        ----
+            call: The service call with the required fields address (the device's
+                Bermuda address) and area_id (one or more Home Assistant area ids).
+
+        Returns:
+        -------
+            For each area id, whether a profile was removed.
+
+        """
+        removed = await self.coordinator.async_reset_device_area_training(
+            call.data["address"], list(call.data["area_id"])
+        )
         return cast("ServiceResponse", removed)
 
     async def async_dump_devices(self, call: ServiceCall) -> ServiceResponse:

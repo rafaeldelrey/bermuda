@@ -1046,6 +1046,73 @@ class TestResetRoomAutoLearning:
         assert await coordinator.service_reset_room_auto_learning(call) == {"buero": 3}
         coordinator.service_handler.async_reset_room_auto_learning.assert_awaited_once_with(call)
 
+    async def test_device_area_reset_drops_only_the_requested_areas(self, hass: HomeAssistant) -> None:
+        """Only the requested areas of the device go; its other areas and other devices stay."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock()
+        coordinator.correlations["aa:bb:cc:dd:ee:ff"] = {
+            "buero": AreaProfile(area_id="buero"),
+            "kueche": AreaProfile(area_id="kueche"),
+            "flur": AreaProfile(area_id="flur"),
+        }
+        coordinator.correlations["11:22:33:44:55:66"] = {"buero": AreaProfile(area_id="buero")}
+
+        result = await coordinator.async_reset_device_area_training("AA:BB:CC:DD:EE:FF", ["buero", "flur"])
+
+        assert result == {"buero": True, "flur": True}
+        assert list(coordinator.correlations["aa:bb:cc:dd:ee:ff"]) == ["kueche"]
+        assert "buero" in coordinator.correlations["11:22:33:44:55:66"]
+        coordinator.correlation_store.async_save.assert_awaited_once()
+
+    async def test_device_area_reset_unknown_device_or_area_saves_nothing(self, hass: HomeAssistant) -> None:
+        """Nothing to remove reports False per area and does not write the store."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock()
+        coordinator.correlations["aa:bb:cc:dd:ee:ff"] = {"kueche": AreaProfile(area_id="kueche")}
+
+        assert await coordinator.async_reset_device_area_training("aa:bb:cc:dd:ee:ff", ["buero"]) == {"buero": False}
+        assert await coordinator.async_reset_device_area_training("de:ad:be:ef:00:00", ["kueche"]) == {"kueche": False}
+        assert list(coordinator.correlations["aa:bb:cc:dd:ee:ff"]) == ["kueche"]
+        coordinator.correlation_store.async_save.assert_not_awaited()
+
+    async def test_device_area_reset_of_the_last_area_drops_the_device(self, hass: HomeAssistant) -> None:
+        """Clearing the only trained area removes the device's empty entry."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock()
+        coordinator.correlations["aa:bb:cc:dd:ee:ff"] = {"buero": AreaProfile(area_id="buero")}
+
+        assert await coordinator.async_reset_device_area_training("aa:bb:cc:dd:ee:ff", ["buero", "buero"]) == {
+            "buero": True
+        }
+        assert "aa:bb:cc:dd:ee:ff" not in coordinator.correlations
+
+    async def test_device_area_reset_save_failure_keeps_reset_and_logs(
+        self, hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A failing save keeps the in-memory reset and logs the error."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock(side_effect=OSError("disk full"))
+        coordinator.correlations["aa:bb:cc:dd:ee:ff"] = {
+            "buero": AreaProfile(area_id="buero"),
+            "kueche": AreaProfile(area_id="kueche"),
+        }
+
+        assert await coordinator.async_reset_device_area_training("aa:bb:cc:dd:ee:ff", ["buero"]) == {"buero": True}
+        assert list(coordinator.correlations["aa:bb:cc:dd:ee:ff"]) == ["kueche"]
+        assert "Failed to persist a device area training reset" in caplog.text
+        assert "aa:bb:cc:dd:ee:ff" not in caplog.text
+
+    async def test_device_area_reset_service_is_delegated_to_handler(self, hass: HomeAssistant) -> None:
+        """The coordinator service method delegates to the service handler."""
+        coordinator = _make_coordinator(hass)
+        coordinator.service_handler = MagicMock(
+            async_reset_device_area_training=AsyncMock(return_value={"buero": True})
+        )
+        call = MagicMock()
+
+        assert await coordinator.service_reset_device_area_training(call) == {"buero": True}
+        coordinator.service_handler.async_reset_device_area_training.assert_awaited_once_with(call)
+
     async def test_device_reset_points_to_room_profile_reset(
         self, hass: HomeAssistant, caplog: pytest.LogCaptureFixture
     ) -> None:

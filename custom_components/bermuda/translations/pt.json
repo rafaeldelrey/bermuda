@@ -188,6 +188,20 @@
           "description": "Áreas cujos perfis de divisão partilhados devem ser limpos."
         }
       }
+    },
+    "reset_device_area_training": {
+      "name": "Redefinir treino do dispositivo em áreas",
+      "description": "Remove a impressão digital de um dispositivo (treino por botão e aprendizado automático) nas áreas escolhidas e mantém as outras áreas. Use depois de mover ou remover um proxy em que a impressão digital se apoiava.",
+      "fields": {
+        "address": {
+          "name": "Endereço do dispositivo",
+          "description": "O endereço Bermuda do dispositivo: MAC, ID de metadispositivo IRK ou ID iBeacon, como mostrado por dump_devices."
+        },
+        "area_id": {
+          "name": "Áreas",
+          "description": "Áreas cuja impressão digital deste dispositivo deve ser removida."
+        }
+      }
     }
   }
 }

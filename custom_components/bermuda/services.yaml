@@ -22,3 +22,17 @@ reset_room_auto_learning:
       selector:
         area:
           multiple: true
+reset_device_area_training:
+  name: Reset device training in areas
+  fields:
+    address:
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+    area_id:
+      required: true
+      example: "office"
+      selector:
+        area:
+          multiple: true
