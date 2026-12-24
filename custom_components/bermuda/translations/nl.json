@@ -193,6 +193,20 @@
           "description": "Gebieden waarvan de gedeelde ruimteprofielen moeten worden opgeschoond."
         }
       }
+    },
+    "reset_device_area_training": {
+      "name": "Apparaattraining in gebieden resetten",
+      "description": "Verwijdert de vingerafdruk van een apparaat (knoptraining en automatisch geleerd) voor de gekozen gebieden en behoudt de andere gebieden. Gebruik dit na het verplaatsen of verwijderen van een proxy waarop de vingerafdruk steunde.",
+      "fields": {
+        "address": {
+          "name": "Apparaatadres",
+          "description": "Het Bermuda-adres van het apparaat: MAC, IRK-meta-apparaat-ID of iBeacon-ID, zoals getoond door dump_devices."
+        },
+        "area_id": {
+          "name": "Gebieden",
+          "description": "Gebieden waarvan de vingerafdruk van dit apparaat verwijderd moet worden."
+        }
+      }
     }
   }
 }

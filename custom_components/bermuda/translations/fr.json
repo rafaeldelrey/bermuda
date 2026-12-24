@@ -139,6 +139,20 @@
           "description": "Zones dont les profils de pièce partagés doivent être nettoyés."
         }
       }
+    },
+    "reset_device_area_training": {
+      "name": "Réinitialiser l'apprentissage d'un appareil dans des zones",
+      "description": "Supprime l'empreinte d'un appareil (apprentissage par bouton et automatique) pour les zones choisies et conserve ses autres zones. À utiliser après avoir déplacé ou retiré un proxy sur lequel l'empreinte s'appuyait.",
+      "fields": {
+        "address": {
+          "name": "Adresse de l'appareil",
+          "description": "L'adresse Bermuda de l'appareil : MAC, identifiant de méta-appareil IRK ou identifiant iBeacon, comme affiché par dump_devices."
+        },
+        "area_id": {
+          "name": "Zones",
+          "description": "Zones dont l'empreinte de cet appareil doit être supprimée."
+        }
+      }
     }
   }
 }

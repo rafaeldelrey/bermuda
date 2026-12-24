@@ -198,6 +198,20 @@
           "description": "Bereiche, deren gemeinsame Raumprofile bereinigt werden sollen."
         }
       }
+    },
+    "reset_device_area_training": {
+      "name": "Gerätetraining in Bereichen zurücksetzen",
+      "description": "Entfernt den Fingerabdruck eines Geräts (Button- und automatisch gelernte Daten) für die gewählten Bereiche und behält seine anderen Bereiche. Nach dem Verschieben oder Entfernen eines Proxys verwenden, auf den sich der Fingerabdruck stützte.",
+      "fields": {
+        "address": {
+          "name": "Geräteadresse",
+          "description": "Die Bermuda-Adresse des Geräts: MAC, IRK-Metageräte-ID oder iBeacon-ID, wie in dump_devices angezeigt."
+        },
+        "area_id": {
+          "name": "Bereiche",
+          "description": "Bereiche, deren Fingerabdruck dieses Geräts entfernt werden soll."
+        }
+      }
     }
   },
   "issues": {

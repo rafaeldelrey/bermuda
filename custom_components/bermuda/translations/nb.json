@@ -139,6 +139,20 @@
           "description": "Områder der de delte romprofilene skal ryddes."
         }
       }
+    },
+    "reset_device_area_training": {
+      "name": "Tilbakestill enhetstrening i områder",
+      "description": "Fjerner en enhets fingeravtrykk (knappetrening og automatisk lært) for de valgte områdene og beholder de andre områdene. Bruk etter at du har flyttet eller fjernet en proxy som fingeravtrykket var avhengig av.",
+      "fields": {
+        "address": {
+          "name": "Enhetsadresse",
+          "description": "Enhetens Bermuda-adresse: MAC, IRK-metaenhets-ID eller iBeacon-ID, slik dump_devices viser den."
+        },
+        "area_id": {
+          "name": "Områder",
+          "description": "Områder der denne enhetens fingeravtrykk skal fjernes."
+        }
+      }
     }
   }
 }

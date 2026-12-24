@@ -188,6 +188,20 @@
                     "description": "공유 방 프로필을 정리할 영역입니다."
                 }
             }
+        },
+        "reset_device_area_training": {
+            "name": "영역별 기기 학습 초기화",
+            "description": "선택한 영역에 대한 기기의 지문(버튼 학습 및 자동 학습 데이터)을 삭제하고 다른 영역은 유지합니다. 지문이 의존하던 프록시를 옮기거나 제거한 뒤에 사용하세요.",
+            "fields": {
+                "address": {
+                    "name": "기기 주소",
+                    "description": "dump_devices에 표시되는 기기의 Bermuda 주소: MAC, IRK 메타기기 ID 또는 iBeacon ID."
+                },
+                "area_id": {
+                    "name": "영역",
+                    "description": "이 기기의 지문을 삭제할 영역."
+                }
+            }
         }
     },
     "issues": {

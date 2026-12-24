@@ -1374,6 +1374,48 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
 
         return True
 
+    async def async_reset_device_area_training(self, device_address: str, area_ids: list[str]) -> dict[str, bool]:
+        """
+        Remove one device's fingerprint for the given areas, keeping its other areas.
+
+        The whole area profile of the device is dropped (button and auto-learned
+        data, every scanner it holds), so a scanner that moved or was removed
+        leaves no stale value behind. Other areas of the device and the shared
+        room profiles are untouched.
+
+        Args:
+        ----
+            device_address: Address of the device as Bermuda keys it (MAC, IRK
+                metadevice id or iBeacon id); compared in lower case.
+            area_ids: Home Assistant area ids to clear.
+
+        Returns:
+        -------
+            For each requested area id, True if a profile was removed.
+
+        """
+        address = device_address.strip().lower()
+        area_ids = list(dict.fromkeys(area_ids))
+        device_profiles = self.correlations.get(address)
+        removed: dict[str, bool] = {}
+        for area_id in area_ids:
+            removed[area_id] = bool(device_profiles) and device_profiles.pop(area_id, None) is not None
+        if device_profiles is not None and not device_profiles:
+            del self.correlations[address]
+
+        # No device identity in the log: the address is PII (AGENTS.md).
+        _LOGGER.info("Reset the training of one device in %d of %d areas", sum(removed.values()), len(area_ids))
+
+        if any(removed.values()):
+            try:
+                await self.correlation_store.async_save(self.correlations, self.room_profiles)
+                self._last_correlation_save = monotonic_time_coarse()
+            except (OSError, TypeError, ValueError):
+                # Observability-only: the in-memory reset stands, as in async_reset_device_training;
+                # the next periodic save writes it, and the error is logged loudly.
+                _LOGGER.exception("Failed to persist a device area training reset")
+        return removed
+
     async def async_reset_room_auto_learning(self, area_ids: list[str]) -> dict[str, int]:
         """
         Remove the auto-learned data of the shared room profiles of the given areas.
@@ -2137,6 +2179,14 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
         Delegates to the service handler for actual implementation.
         """
         return await self.service_handler.async_reset_room_auto_learning(call)
+
+    async def service_reset_device_area_training(self, call: ServiceCall) -> ServiceResponse:
+        """
+        Remove one device's fingerprint for the given areas.
+
+        Delegates to the service handler for actual implementation.
+        """
+        return await self.service_handler.async_reset_device_area_training(call)
 
     async def service_dump_devices(self, call: ServiceCall) -> ServiceResponse:
         """

@@ -198,6 +198,20 @@
           "description": "Areas whose shared room profiles should be cleaned."
         }
       }
+    },
+    "reset_device_area_training": {
+      "name": "Reset device training in areas",
+      "description": "Removes one device's fingerprint (button and auto-learned) for the selected areas and keeps its other areas. Use it after moving or removing a proxy that the fingerprint relied on.",
+      "fields": {
+        "address": {
+          "name": "Device address",
+          "description": "The device's Bermuda address: its MAC, IRK metadevice id or iBeacon id, as shown by dump_devices."
+        },
+        "area_id": {
+          "name": "Areas",
+          "description": "Areas whose fingerprint of this device should be removed."
+        }
+      }
     }
   },
   "issues": {
