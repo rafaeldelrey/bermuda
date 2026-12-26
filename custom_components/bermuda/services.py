@@ -442,6 +442,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def _reset_device_area_training(call: ServiceCall) -> ServiceResponse:
         return await _coordinator().service_reset_device_area_training(call)
 
+    async def _reset_room_training(call: ServiceCall) -> ServiceResponse:
+        return await _coordinator().service_reset_room_training(call)
+
     # Admin only: reset_room_auto_learning deletes learned data, dump_devices
     # exposes every address. Automations run without a user and stay allowed.
     async_register_admin_service(
@@ -461,6 +464,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         "reset_device_area_training",
         _reset_device_area_training,
         RESET_DEVICE_AREA_TRAINING_SCHEMA,
+        SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        "reset_room_training",
+        _reset_room_training,
+        RESET_ROOM_AUTO_LEARNING_SCHEMA,
         SupportsResponse.OPTIONAL,
     )
 
@@ -531,6 +542,23 @@ class BermudaServiceHandler:
         removed = await self.coordinator.async_reset_device_area_training(
             call.data["address"], list(call.data["area_id"])
         )
+        return cast("ServiceResponse", removed)
+
+    async def async_reset_room_training(self, call: ServiceCall) -> ServiceResponse:
+        """
+        Remove the whole shared room profile of the given areas.
+
+        Args:
+        ----
+            call: The service call with the required field area_id (one or more
+                Home Assistant area ids).
+
+        Returns:
+        -------
+            For each area id, whether a room profile was removed.
+
+        """
+        removed = await self.coordinator.async_reset_room_training(list(call.data["area_id"]))
         return cast("ServiceResponse", removed)
 
     async def async_dump_devices(self, call: ServiceCall) -> ServiceResponse:

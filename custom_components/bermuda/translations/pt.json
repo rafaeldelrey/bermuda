@@ -202,6 +202,16 @@
           "description": "Áreas cuja impressão digital deste dispositivo deve ser removida."
         }
       }
+    },
+    "reset_room_training": {
+      "name": "Redefinir treino do cômodo",
+      "description": "Remove todo o perfil compartilhado do cômodo (treino por botão e aprendizado automático) das áreas escolhidas. Dispositivos sem impressão digital própria são comparados com ele. As impressões dos dispositivos ficam; para elas use Redefinir treino do dispositivo em áreas.",
+      "fields": {
+        "area_id": {
+          "name": "Áreas",
+          "description": "Áreas cujo perfil compartilhado deve ser removido."
+        }
+      }
     }
   }
 }

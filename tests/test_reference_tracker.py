@@ -104,6 +104,8 @@ def _make_handler() -> AreaSelectionHandler:
     coordinator.ar = None
     coordinator.devices = {}
     handler = AreaSelectionHandler(coordinator)
+    # These tests model rooms that have a scanner; the scannerless guard has its own tests.
+    handler._area_has_scanner = lambda _area_id: True  # type: ignore[method-assign]
     return handler
 
 

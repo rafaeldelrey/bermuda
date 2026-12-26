@@ -27,6 +27,7 @@ from .const import (
     AUTO_LEARNING_MAX_RSSI_VARIANCE,
     AUTO_LEARNING_MAX_VELOCITY,
     AUTO_LEARNING_MIN_CONFIDENCE,
+    AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES,
     CONF_MAX_RADIUS,
     CONF_REFERENCE_TRACKERS,
     CONF_USE_PHYSICAL_RSSI_PRIORITY,
@@ -1361,6 +1362,23 @@ class AreaSelectionHandler:
                     skip_reason="ambiguous_signal",
                 )
             return
+
+        # A room without a scanner is chosen by its fingerprint alone, so auto-learning there
+        # reinforces whatever the fingerprint decides. Below AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES
+        # of button training the pattern is too thin to trust and wrong placements would be learned
+        # as valid examples; only explicit button training may build such a room.
+        if not self._area_has_scanner(area_id):
+            room = self.room_profiles.get(area_id)
+            trained = room.button_sample_count if room is not None else 0
+            if trained < AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES:
+                if nowstamp is not None:
+                    self._auto_learning_stats.record_update(
+                        performed=False,
+                        stamp=nowstamp,
+                        device_address=device.address,
+                        skip_reason="scannerless_untrained",
+                    )
+                return
 
         # =====================================================================
         # Quality Filter: Feature 7 - Scanner Completeness Guard

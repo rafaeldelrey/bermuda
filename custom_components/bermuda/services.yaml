@@ -36,3 +36,12 @@ reset_device_area_training:
       selector:
         area:
           multiple: true
+reset_room_training:
+  name: Reset room training
+  fields:
+    area_id:
+      required: true
+      example: "living_room"
+      selector:
+        area:
+          multiple: true

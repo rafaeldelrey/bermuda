@@ -94,6 +94,12 @@ EVIDENCE_WINDOW_SECONDS: Final = AREA_RETENTION_SECONDS
 # cannot hear the device in the trained room kept feeding the reading it took in the
 # previous room into every sample of the new fingerprint.
 TRAINING_EVIDENCE_WINDOW_SECONDS: Final = 20.0
+# Auto-learning writes into a room without a scanner only once that room's shared profile holds
+# this many button-trained samples (per scanner pair). In a scannerless room the fingerprint is the
+# only evidence; a thin trained pattern there wins wrong decisions, and auto-learning recorded each
+# of them as a valid example, so the room grew into a trap (a 12-sample capture became 423 auto
+# samples and fingerprints on six devices that were never in the room).
+AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES: Final = 100
 CROSS_FLOOR_MIN_HISTORY: Final = 8  # Minimum history length before cross-floor wins via historical checks.
 SAME_FLOOR_MIN_HISTORY: Final = 3  # Minimum history length before same-floor wins can occur.
 SAME_FLOOR_STREAK: Final = 4  # Consecutive wins needed before applying a same-floor switch.
