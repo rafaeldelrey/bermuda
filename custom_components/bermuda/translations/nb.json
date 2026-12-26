@@ -153,6 +153,16 @@
           "description": "Områder der denne enhetens fingeravtrykk skal fjernes."
         }
       }
+    },
+    "reset_room_training": {
+      "name": "Tilbakestill romtrening",
+      "description": "Fjerner hele den delte romprofilen (knappetrening og automatisk lært) for de valgte områdene. Enheter uten eget fingeravtrykk sammenlignes med den. Enhetenes fingeravtrykk beholdes; bruk Tilbakestill enhetstrening i områder for dem.",
+      "fields": {
+        "area_id": {
+          "name": "Områder",
+          "description": "Områder der den delte romprofilen skal fjernes."
+        }
+      }
     }
   }
 }

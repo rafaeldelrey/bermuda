@@ -153,6 +153,16 @@
           "description": "Zones dont l'empreinte de cet appareil doit être supprimée."
         }
       }
+    },
+    "reset_room_training": {
+      "name": "Réinitialiser l'apprentissage d'une pièce",
+      "description": "Supprime tout le profil de pièce partagé (apprentissage par bouton et automatique) des zones choisies. Les appareils sans empreinte propre y sont comparés. Les empreintes des appareils restent ; utilisez la réinitialisation de l'apprentissage d'un appareil dans des zones pour celles-ci.",
+      "fields": {
+        "area_id": {
+          "name": "Zones",
+          "description": "Zones dont le profil de pièce partagé doit être supprimé."
+        }
+      }
     }
   }
 }

@@ -212,6 +212,16 @@
           "description": "Areas whose fingerprint of this device should be removed."
         }
       }
+    },
+    "reset_room_training": {
+      "name": "Reset room training",
+      "description": "Removes the whole shared room profile (button training and auto-learned data) of the selected areas. Devices without their own fingerprint are matched against it. Device fingerprints stay; use Reset device training in areas for those.",
+      "fields": {
+        "area_id": {
+          "name": "Areas",
+          "description": "Areas whose shared room profile should be removed."
+        }
+      }
     }
   },
   "issues": {

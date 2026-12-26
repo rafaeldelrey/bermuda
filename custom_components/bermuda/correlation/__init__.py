@@ -78,6 +78,7 @@ class AutoLearningStats:
         updates_skipped_velocity: Updates skipped due to high velocity (Feature 5)
         updates_skipped_rssi_variance: Updates skipped due to high RSSI variance (Feature 5)
         updates_skipped_ambiguous: Updates skipped due to ambiguous signal (Feature 6)
+        updates_skipped_scannerless: Updates skipped in a scannerless room without enough button training
         last_update_stamp: Timestamp of last successful update
 
     """
@@ -93,6 +94,8 @@ class AutoLearningStats:
     updates_skipped_rssi_variance: int = 0
     # Feature 6: Ambiguity filter stats
     updates_skipped_ambiguous: int = 0
+    # Scannerless room without enough button training (AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES)
+    updates_skipped_scannerless: int = 0
     last_update_stamp: float = 0.0
     # Per-device stats tracking
     _device_stats: dict[str, dict[str, int]] = field(default_factory=dict, repr=False)
@@ -117,7 +120,7 @@ class AutoLearningStats:
                         Valid values: 'interval', 'low_confidence',
                         'uninitialized_dwell', 'not_stationary',
                         'high_velocity', 'high_rssi_variance',
-                        'ambiguous_signal'
+                        'ambiguous_signal', 'scannerless_untrained'
 
         """
         if performed:
@@ -136,6 +139,8 @@ class AutoLearningStats:
             self.updates_skipped_rssi_variance += 1
         elif skip_reason == "ambiguous_signal":
             self.updates_skipped_ambiguous += 1
+        elif skip_reason == "scannerless_untrained":
+            self.updates_skipped_scannerless += 1
         else:
             # Default: interval or unspecified
             self.updates_skipped_interval += 1
@@ -160,6 +165,7 @@ class AutoLearningStats:
             + self.updates_skipped_velocity
             + self.updates_skipped_rssi_variance
             + self.updates_skipped_ambiguous
+            + self.updates_skipped_scannerless
         )
 
     @property
@@ -207,6 +213,7 @@ class AutoLearningStats:
         self.updates_skipped_velocity = 0
         self.updates_skipped_rssi_variance = 0
         self.updates_skipped_ambiguous = 0
+        self.updates_skipped_scannerless = 0
         self.last_update_stamp = 0.0
         self._device_stats.clear()
 
@@ -230,6 +237,7 @@ class AutoLearningStats:
                 "high_velocity": self.updates_skipped_velocity,
                 "high_rssi_variance": self.updates_skipped_rssi_variance,
                 "ambiguous_signal": self.updates_skipped_ambiguous,
+                "scannerless_untrained": self.updates_skipped_scannerless,
             },
             "total_attempts": self.total_attempts,
             "skip_ratio": f"{self.skip_ratio:.1%}",

@@ -1416,6 +1416,37 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
                 _LOGGER.exception("Failed to persist a device area training reset")
         return removed
 
+    async def async_reset_room_training(self, area_ids: list[str]) -> dict[str, bool]:
+        """
+        Remove the whole shared room profile (button and auto-learned data) of the given areas.
+
+        The shared room profile is what devices without their own fingerprint of a room are
+        matched against. reset_room_auto_learning keeps its button data; this removes all of
+        it, for a room whose training is wrong or too thin. Device fingerprints are untouched
+        (use reset_device_area_training for those).
+
+        Args:
+        ----
+            area_ids: Home Assistant area ids of the room profiles to remove.
+
+        Returns:
+        -------
+            For each requested area id, True if a room profile was removed.
+
+        """
+        area_ids = list(dict.fromkeys(area_ids))
+        removed = {area_id: self.room_profiles.pop(area_id, None) is not None for area_id in area_ids}
+        _LOGGER.info("Removed shared room profiles: %s", removed)
+        if any(removed.values()):
+            try:
+                await self.correlation_store.async_save(self.correlations, self.room_profiles)
+                self._last_correlation_save = monotonic_time_coarse()
+            except (OSError, TypeError, ValueError):
+                # Observability-only: the in-memory reset stands, as in the other resets;
+                # the next periodic save writes it, and the error is logged loudly.
+                _LOGGER.exception("Failed to persist a room training reset")
+        return removed
+
     async def async_reset_room_auto_learning(self, area_ids: list[str]) -> dict[str, int]:
         """
         Remove the auto-learned data of the shared room profiles of the given areas.
@@ -2187,6 +2218,14 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
         Delegates to the service handler for actual implementation.
         """
         return await self.service_handler.async_reset_device_area_training(call)
+
+    async def service_reset_room_training(self, call: ServiceCall) -> ServiceResponse:
+        """
+        Remove the whole shared room profile of the given areas.
+
+        Delegates to the service handler for actual implementation.
+        """
+        return await self.service_handler.async_reset_room_training(call)
 
     async def service_dump_devices(self, call: ServiceCall) -> ServiceResponse:
         """

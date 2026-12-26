@@ -231,6 +231,11 @@ class RoomProfile:
         return removed
 
     @property
+    def button_sample_count(self) -> int:
+        """Most button-trained samples held by any scanner pair of this room (0 if none)."""
+        return max((pair.button_sample_count for pair in self._scanner_pairs.values()), default=0)
+
+    @property
     def has_button_training(self) -> bool:
         """
         Check if this room profile has any button-trained data.

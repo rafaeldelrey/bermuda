@@ -1113,6 +1113,51 @@ class TestResetRoomAutoLearning:
         assert await coordinator.service_reset_device_area_training(call) == {"buero": True}
         coordinator.service_handler.async_reset_device_area_training.assert_awaited_once_with(call)
 
+    async def test_room_training_reset_drops_whole_room_profiles(self, hass: HomeAssistant) -> None:
+        """The requested shared room profiles go entirely; others and device fingerprints stay."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock()
+        coordinator.room_profiles["bad_bath"] = _room("bad_bath", button=True)
+        coordinator.room_profiles["kueche"] = _room("kueche", button=True)
+        coordinator.correlations["aa:bb:cc:dd:ee:ff"] = {"bad_bath": AreaProfile(area_id="bad_bath")}
+
+        result = await coordinator.async_reset_room_training(["bad_bath", "flur"])
+
+        assert result == {"bad_bath": True, "flur": False}
+        assert "bad_bath" not in coordinator.room_profiles
+        assert "kueche" in coordinator.room_profiles
+        assert "bad_bath" in coordinator.correlations["aa:bb:cc:dd:ee:ff"]
+        coordinator.correlation_store.async_save.assert_awaited_once()
+
+    async def test_room_training_reset_of_unknown_rooms_saves_nothing(self, hass: HomeAssistant) -> None:
+        """Nothing to remove reports False and leaves the store alone."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock()
+
+        assert await coordinator.async_reset_room_training(["flur"]) == {"flur": False}
+        coordinator.correlation_store.async_save.assert_not_awaited()
+
+    async def test_room_training_reset_save_failure_keeps_reset_and_logs(
+        self, hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A failing save keeps the in-memory removal and logs the error."""
+        coordinator = _make_coordinator(hass)
+        coordinator.correlation_store.async_save = AsyncMock(side_effect=OSError("disk full"))
+        coordinator.room_profiles["bad_bath"] = _room("bad_bath", button=True)
+
+        assert await coordinator.async_reset_room_training(["bad_bath"]) == {"bad_bath": True}
+        assert "bad_bath" not in coordinator.room_profiles
+        assert "Failed to persist a room training reset" in caplog.text
+
+    async def test_room_training_reset_service_is_delegated_to_handler(self, hass: HomeAssistant) -> None:
+        """The coordinator service method delegates to the service handler."""
+        coordinator = _make_coordinator(hass)
+        coordinator.service_handler = MagicMock(async_reset_room_training=AsyncMock(return_value={"x": True}))
+        call = MagicMock()
+
+        assert await coordinator.service_reset_room_training(call) == {"x": True}
+        coordinator.service_handler.async_reset_room_training.assert_awaited_once_with(call)
+
     async def test_device_reset_points_to_room_profile_reset(
         self, hass: HomeAssistant, caplog: pytest.LogCaptureFixture
     ) -> None:

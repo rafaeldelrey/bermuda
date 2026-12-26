@@ -17,7 +17,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from custom_components.bermuda.area_selection import AreaSelectionHandler
+from custom_components.bermuda.correlation import RoomProfile
 from custom_components.bermuda.const import (
+    AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES,
     AUTO_LEARNING_MAX_RSSI_VARIANCE,
     AUTO_LEARNING_MAX_VELOCITY,
     AUTO_LEARNING_MIN_CONFIDENCE,
@@ -82,6 +84,8 @@ def make_handler_with_mock() -> AreaSelectionHandler:
     """Create an AreaSelectionHandler with a mock coordinator."""
     coordinator = make_coordinator_mock()
     handler = AreaSelectionHandler(coordinator)
+    # These tests model rooms that have a scanner; the scannerless guard has its own tests.
+    handler._area_has_scanner = lambda _area_id: True  # type: ignore[method-assign]
     # Ensure correlations dict is the same reference
     handler.coordinator.correlations = handler.coordinator.correlations
     return handler
@@ -1255,3 +1259,86 @@ class TestRoomProfileAmbiguityCheck:
         }
 
         assert self._ambiguous(handler, device) is True
+
+
+class TestScannerlessRoomGuard:
+    """Auto-learning into a room without a scanner needs enough button training first."""
+
+    def _learn(self, handler: AreaSelectionHandler, area_id: str) -> FakeDevice:
+        device = FakeDevice()
+        device.area_id = area_id
+        device.area_changed_at = 1.0  # dwell=999s → STATIONARY
+        device.adverts["scanner_a"] = FakeAdvert(
+            scanner_address="scanner_a", rssi=-50.0, stamp=1000.0, hist_velocity=[0.1]
+        )
+        device.adverts["scanner_b"] = FakeAdvert(
+            scanner_address="scanner_b", rssi=-60.0, stamp=1000.0, hist_velocity=[0.1]
+        )
+        with patch.object(handler, "_get_device_rssi_variance", return_value=5.0):
+            handler._update_device_correlations(
+                device=device,
+                area_id=area_id,
+                primary_rssi=-50.0,
+                primary_scanner_addr="scanner_a",
+                other_readings={"scanner_b": -60.0},
+                nowstamp=1000.0,
+            )
+        return device
+
+    def test_untrained_scannerless_room_is_not_learned(self) -> None:
+        """No room profile and no scanner: nothing is learned, the skip is counted."""
+        handler = make_handler_with_mock()
+        handler._area_has_scanner = lambda _area_id: False  # type: ignore[method-assign]
+
+        device = self._learn(handler, "area.bathroom")
+
+        assert "area.bathroom" not in handler.room_profiles
+        assert device.address not in handler.correlations
+        assert handler._auto_learning_stats.updates_skipped_scannerless == 1
+        assert handler._auto_learning_stats.updates_performed == 0
+
+    def test_thinly_trained_scannerless_room_is_not_learned(self) -> None:
+        """Button training below the threshold does not open the room to auto-learning."""
+        handler = make_handler_with_mock()
+        handler._area_has_scanner = lambda _area_id: False  # type: ignore[method-assign]
+        room = RoomProfile(area_id="area.bathroom")
+        for _ in range(AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES - 1):
+            room.update_button({"scanner_a": -50.0, "scanner_b": -60.0})
+        handler.room_profiles["area.bathroom"] = room
+
+        self._learn(handler, "area.bathroom")
+
+        assert handler._auto_learning_stats.updates_skipped_scannerless == 1
+        assert room.button_sample_count == AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES - 1
+
+    def test_well_trained_scannerless_room_is_learned(self) -> None:
+        """At the threshold the room learns like any other."""
+        handler = make_handler_with_mock()
+        handler._area_has_scanner = lambda _area_id: False  # type: ignore[method-assign]
+        room = RoomProfile(area_id="area.dining")
+        for _ in range(AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES):
+            room.update_button({"scanner_a": -50.0, "scanner_b": -60.0})
+        handler.room_profiles["area.dining"] = room
+
+        self._learn(handler, "area.dining")
+
+        assert handler._auto_learning_stats.updates_skipped_scannerless == 0
+        assert handler._auto_learning_stats.updates_performed >= 1
+
+    def test_room_with_scanner_is_not_affected(self) -> None:
+        """A room with a scanner learns without any button training."""
+        handler = make_handler_with_mock()
+
+        self._learn(handler, "area.living_room")
+
+        assert handler._auto_learning_stats.updates_skipped_scannerless == 0
+        assert handler._auto_learning_stats.updates_performed >= 1
+
+    def test_scannerless_skip_counts_in_totals_and_reset(self) -> None:
+        """The new counter is part of the total, the dict and the reset."""
+        stats = make_handler_with_mock()._auto_learning_stats
+        stats.record_update(performed=False, stamp=1.0, skip_reason="scannerless_untrained")
+        assert stats.total_skipped == 1
+        assert stats.to_dict()["updates_skipped"]["scannerless_untrained"] == 1
+        stats.reset()
+        assert stats.updates_skipped_scannerless == 0

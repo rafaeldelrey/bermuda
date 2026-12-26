@@ -207,6 +207,16 @@
           "description": "Gebieden waarvan de vingerafdruk van dit apparaat verwijderd moet worden."
         }
       }
+    },
+    "reset_room_training": {
+      "name": "Ruimtetraining resetten",
+      "description": "Verwijdert het hele gedeelde ruimteprofiel (knoptraining en automatisch geleerd) van de gekozen gebieden. Apparaten zonder eigen vingerafdruk worden ermee vergeleken. Vingerafdrukken van apparaten blijven; gebruik daarvoor Apparaattraining in gebieden resetten.",
+      "fields": {
+        "area_id": {
+          "name": "Gebieden",
+          "description": "Gebieden waarvan het gedeelde ruimteprofiel verwijderd moet worden."
+        }
+      }
     }
   }
 }

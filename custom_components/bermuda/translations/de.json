@@ -212,6 +212,16 @@
           "description": "Bereiche, deren Fingerabdruck dieses Geräts entfernt werden soll."
         }
       }
+    },
+    "reset_room_training": {
+      "name": "Raumtraining zurücksetzen",
+      "description": "Entfernt das gesamte gemeinsame Raumprofil (Button-Training und automatisch gelernte Daten) der gewählten Bereiche. Geräte ohne eigenen Fingerabdruck werden damit verglichen. Gerätefingerabdrücke bleiben; dafür Gerätetraining in Bereichen zurücksetzen verwenden.",
+      "fields": {
+        "area_id": {
+          "name": "Bereiche",
+          "description": "Bereiche, deren gemeinsames Raumprofil entfernt werden soll."
+        }
+      }
     }
   },
   "issues": {
