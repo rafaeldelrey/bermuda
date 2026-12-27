@@ -1,5 +1,8 @@
 # Rules of Engagement
 
+## Public repository: keep everything generic
+This fork is public. Commits, branch names, tests, fixtures, docs, release notes, issues and PRs are written for any user of the integration: placeholder values (`aa:bb:cc:dd:ee:ff`, area ids like `kitchen`, "a phone", "a tag"), never a real person, pet, address (IP, MAC, Bluetooth), Wi-Fi name or entity id from the maintainer's home. Device types (Dexcom G7, Tile, iPhone) are fine to name. The maintainer's household glue lives in his private homelab repository, whose `AGENTS.md` → "Public forks" describes how this fork ships (branch `homelab`, release `bermuda.zip`, Home Assistant Marketplace).
+
 ## CRITICAL: Type-Checking & Dependency Discipline
 - Do **NOT** suppress `import-not-found` or `import-untyped` errors by weakening `mypy.ini` or adding blanket `# type: ignore` markers.
 - When mypy reports missing stubs (e.g., `Library stubs not installed for "aiofiles"`), add the matching `types-*` package to `requirements_dev.txt` so the environment is fixed instead of the diagnostics being hidden.
