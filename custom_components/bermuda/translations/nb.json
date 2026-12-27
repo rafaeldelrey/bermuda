@@ -34,7 +34,20 @@
         "data_description": {
           "recorder_friendly": "Når aktivert (standard), genererer avstands- og RSSI-sensorer ikke langtidsstatistikk og per-skanner-attributter ekskluderes fra recorder-databasen. Dette reduserer databasestørrelsen dramatisk. Deaktiver for fullstendige historikkgrafer og langtidsstatistikk (nyttig for kalibrering og feilsøking)."
         }
+      },
+      "patterndevices": {
+        "title": "Mønsterenheter",
+        "description": "Sporer enheter der Bluetooth-adresse, navn eller data stadig endres (en sensor som byttes med noen dagers mellomrom, en brikke som roterer adressen). Hver regel beskriver det alle utgavene har felles; hver enhet som passer, mater én stabil enhet, slik at entiteter og trening overlever endringen. Oppgi et navn og minst én betingelse: local_name_regex, eller service_uuid (16-bit som feed, eller 128-bit) med valgfri service_data_prefix i heks. Alle oppgitte betingelser må passe. To fysiske enheter som passer samme regel, behandles som én.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+        "data": {
+          "pattern_devices": "Regler"
+        },
+        "data_description": {
+          "pattern_devices": "En liste med regler (YAML). La stå tom for å fjerne alle."
+        }
       }
+    },
+    "error": {
+      "invalid_pattern_rules": "Ugyldige regler: {error}"
     }
   },
   "entity": {

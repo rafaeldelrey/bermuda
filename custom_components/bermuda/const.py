@@ -376,6 +376,12 @@ METADEVICE_TYPE_PRIVATE_BLE_SOURCE: Final = "private_ble_src"  # current (random
 METADEVICE_PRIVATE_BLE_DEVICE: Final = "private_ble_device"  # meta-device create to track private ble device
 METADEVICE_TYPE_FMDN_SOURCE: Final = "fmdn_source"
 METADEVICE_FMDN_DEVICE: Final = "fmdn_device"
+METADEVICE_TYPE_PATTERN_SOURCE: Final = "pattern_source"  # an address that matched a pattern rule
+METADEVICE_PATTERN_DEVICE: Final = "pattern_device"  # meta-device fed by every match of one pattern rule
+
+# Pattern devices (pattern_rules.py): user rules for devices whose Bluetooth identity keeps changing.
+CONF_PATTERN_DEVICES: Final = "pattern_devices"
+PATTERN_DEVICE_ADDRESS_PREFIX: Final = "pattern_"
 
 # Protocol constants
 SERVICE_UUID_FMDN = "0000feaa-0000-1000-8000-00805f9b34fb"
@@ -384,8 +390,14 @@ METADEVICE_SOURCETYPES: Final = {
     METADEVICE_TYPE_IBEACON_SOURCE,
     METADEVICE_TYPE_PRIVATE_BLE_SOURCE,
     METADEVICE_TYPE_FMDN_SOURCE,
+    METADEVICE_TYPE_PATTERN_SOURCE,
 }
-METADEVICE_DEVICETYPES: Final = {METADEVICE_IBEACON_DEVICE, METADEVICE_PRIVATE_BLE_DEVICE, METADEVICE_FMDN_DEVICE}
+METADEVICE_DEVICETYPES: Final = {
+    METADEVICE_IBEACON_DEVICE,
+    METADEVICE_PRIVATE_BLE_DEVICE,
+    METADEVICE_FMDN_DEVICE,
+    METADEVICE_PATTERN_DEVICE,
+}
 
 # Bluetooth Device Address Type - classify MAC addresses
 BDADDR_TYPE_UNKNOWN: Final = "bd_addr_type_unknown"  # uninitialised

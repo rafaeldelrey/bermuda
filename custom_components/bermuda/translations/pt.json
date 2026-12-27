@@ -21,7 +21,8 @@
     "error": {
       "some_active": "Tem pelo menos alguns dispositivos ativos, isso é bom.",
       "no_scanners": "Precisa de configurar alguns scanners Bluetooth antes de o Bermuda poder funcionar. Pode começar com dispositivos como esphome bluetooth_proxy, Shelly bluetooth proxy ou um adaptador Bluetooth local.",
-      "no_devices": "Nenhum dispositivo Bluetooth está a ser reportado ativamente pelos seus scanners. Resolva esta questão antes de o Bermuda ser útil."
+      "no_devices": "Nenhum dispositivo Bluetooth está a ser reportado ativamente pelos seus scanners. Resolva esta questão antes de o Bermuda ser útil.",
+      "invalid_pattern_rules": "Regras inválidas: {error}"
     },
     "step": {
       "init": {
@@ -82,6 +83,16 @@
         },
         "data_description": {
           "scanner_info": "Deixe a zero para aceitar o padrão global, ou insira um número para ajustar o RSSI reportado por esse scanner. Ajuste até que a distância estimada corresponda à distância real."
+        }
+      },
+      "patterndevices": {
+        "title": "Dispositivos por padrão",
+        "description": "Acompanha dispositivos cujo endereço Bluetooth, nome ou dados mudam sempre (um sensor trocado a cada poucos dias, uma etiqueta que alterna o endereço). Cada regra descreve o que todas as versões têm em comum; todo dispositivo que combina alimenta um dispositivo estável, para que entidades e treino sobrevivam à troca. Informe um nome e pelo menos uma condição: local_name_regex, ou service_uuid (16 bits como feed, ou 128 bits) com service_data_prefix opcional em hexadecimal. Todas as condições informadas devem combinar. Dois dispositivos físicos que combinam com a mesma regra são tratados como um só.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+        "data": {
+          "pattern_devices": "Regras"
+        },
+        "data_description": {
+          "pattern_devices": "Uma lista de regras (YAML). Deixe vazio para remover todas."
         }
       }
     }
