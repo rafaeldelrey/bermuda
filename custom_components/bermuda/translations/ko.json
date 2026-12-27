@@ -21,7 +21,8 @@
         "error": {
             "some_active": "활성 상태인 장치가 일부 있습니다. 좋습니다.",
             "no_scanners": "Bermuda가 작동하려면 블루투스 스캐너를 설정해야 합니다. esphome bluetooth_proxy, Shelly bluetooth proxy 또는 로컬 블루투스 어댑터로 시작할 수 있습니다.",
-            "no_devices": "스캐너에서 활발하게 보고하는 블루투스 장치가 없습니다. Bermuda가 제대로 작동하려면 이 문제를 먼저 해결해야 합니다."
+            "no_devices": "스캐너에서 활발하게 보고하는 블루투스 장치가 없습니다. Bermuda가 제대로 작동하려면 이 문제를 먼저 해결해야 합니다.",
+            "invalid_pattern_rules": "잘못된 규칙: {error}"
         },
         "step": {
             "init": {
@@ -82,6 +83,16 @@
                 },
                 "data_description": {
                     "scanner_info": "전역 기본값을 사용하려면 0으로 두고, 해당 스캐너가 보고한 RSSI에 오프셋을 적용하려면 0이 아닌 숫자를 입력하세요. 위 추정된 거리가 해당 스캐너와 선택된 송신 장치 간의 실제 거리와 일치할 때까지 조정하세요. 음수(-) 값은 거리를 늘리고, 양수(+) 값은 거리를 줄입니다."
+                }
+            },
+            "patterndevices": {
+                "title": "패턴 기기",
+                "description": "Bluetooth 주소, 이름 또는 데이터가 계속 바뀌는 기기(며칠마다 교체되는 센서, 주소를 순환하는 태그)를 추적합니다. 각 규칙은 모든 형태가 공통으로 가진 것을 설명하며, 일치하는 모든 기기는 하나의 안정된 기기로 모여 엔터티와 학습이 변경 후에도 유지됩니다. 이름과 최소 하나의 조건을 지정하세요: local_name_regex, 또는 service_uuid(feed 같은 16비트 또는 128비트)와 선택적 16진수 service_data_prefix. 지정한 모든 조건이 일치해야 합니다. 같은 규칙에 일치하는 두 물리 기기는 하나로 취급됩니다.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+                "data": {
+                    "pattern_devices": "규칙"
+                },
+                "data_description": {
+                    "pattern_devices": "규칙 목록(YAML). 모두 지우려면 비워 두세요."
                 }
             }
         }

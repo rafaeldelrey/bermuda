@@ -34,7 +34,20 @@
         "data_description": {
           "recorder_friendly": "Lorsqu'activé (par défaut), les capteurs de distance et RSSI ne génèrent pas de statistiques à long terme et les attributs par scanner sont exclus de la base de données du recorder. Cela réduit considérablement la taille de la base de données. Désactivez pour des graphiques d'historique complets et des statistiques à long terme (utile pour la calibration et le débogage)."
         }
+      },
+      "patterndevices": {
+        "title": "Appareils par motif",
+        "description": "Suit les appareils dont l'adresse Bluetooth, le nom ou les données changent sans cesse (un capteur remplacé tous les quelques jours, une balise qui fait tourner son adresse). Chaque règle décrit ce que toutes les incarnations ont en commun ; chaque appareil correspondant alimente un appareil stable, pour que ses entités et son apprentissage survivent au changement. Donnez un nom et au moins une condition : local_name_regex, ou service_uuid (16 bits comme feed, ou 128 bits) avec un service_data_prefix facultatif en hexadécimal. Toutes les conditions données doivent correspondre. Deux appareils physiques correspondant à la même règle sont traités comme un seul.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+        "data": {
+          "pattern_devices": "Règles"
+        },
+        "data_description": {
+          "pattern_devices": "Une liste de règles (YAML). Laisser vide pour tout supprimer."
+        }
       }
+    },
+    "error": {
+      "invalid_pattern_rules": "Règles invalides : {error}"
     }
   },
   "entity": {

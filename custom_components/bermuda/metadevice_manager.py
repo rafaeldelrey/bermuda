@@ -8,6 +8,7 @@ Meta-device types:
 - Private BLE Device (IRK): Devices using Identity Resolving Keys
 - iBeacon: Apple iBeacon protocol devices
 - FMDN: Google Find My Device Network devices
+- Pattern devices: user rules for devices whose identity keeps changing (pattern_rules.py)
 
 The MetadeviceManager follows Home Assistant's handler pattern (similar to
 ESPHome, ZHA, Bluetooth integrations) where complex functionality is
@@ -24,12 +25,16 @@ from homeassistant.const import Platform
 
 from .const import (
     CONF_DEVICES,
+    CONF_PATTERN_DEVICES,
     DOMAIN_PRIVATE_BLE_DEVICE,
     EVIDENCE_WINDOW_SECONDS,
     METADEVICE_IBEACON_DEVICE,
+    METADEVICE_PATTERN_DEVICE,
     METADEVICE_TYPE_IBEACON_SOURCE,
+    METADEVICE_TYPE_PATTERN_SOURCE,
     METADEVICE_TYPE_PRIVATE_BLE_SOURCE,
 )
+from .pattern_rules import PatternRule, parse_rules
 from .util import normalize_address, normalize_mac
 
 if TYPE_CHECKING:
@@ -69,6 +74,9 @@ class MetadeviceManager:
 
         """
         self.coordinator = coordinator
+        # Parsed pattern rules, rebuilt when the configured list changes.
+        self._pattern_rules: list[PatternRule] = []
+        self._pattern_rules_source: object = None
 
     # =========================================================================
     # Property accessors for coordinator state
@@ -323,6 +331,45 @@ class MetadeviceManager:
                 # If we have a new / better name, use that..
                 metadevice.name_bt_serviceinfo = metadevice.name_bt_serviceinfo or source_device.name_bt_serviceinfo
                 metadevice.name_bt_local_name = metadevice.name_bt_local_name or source_device.name_bt_local_name
+
+    @property
+    def pattern_rules(self) -> list[PatternRule]:
+        """Return the configured pattern rules, parsed once per options change."""
+        raw = self.options.get(CONF_PATTERN_DEVICES) or []
+        if raw != self._pattern_rules_source:
+            self._pattern_rules = parse_rules(raw)
+            self._pattern_rules_source = [dict(rule) for rule in raw]
+        return self._pattern_rules
+
+    def match_pattern_rule(self, local_name: str | None, service_data: dict[str, bytes]) -> PatternRule | None:
+        """Return the first pattern rule an advertisement matches, or None."""
+        for rule in self.pattern_rules:
+            if rule.matches(local_name, service_data):
+                return rule
+        return None
+
+    def register_pattern_source(self, source_device: BermudaDevice, rule: PatternRule) -> None:
+        """
+        Attach a device that matched a pattern rule to the rule's metadevice.
+
+        Called when an advertising address first matches a rule: a new sensor or a
+        rotated address. The metadevice is created on the first match and is always
+        tracked (a rule is an explicit request to track it). Readings are copied in
+        by update_metadevices each cycle; stale sources are pruned with the other
+        rotating-address sources.
+        """
+        source_device.metadevice_type.add(METADEVICE_TYPE_PATTERN_SOURCE)
+        metadevice = self._get_or_create_device(rule.metadevice_address)
+        if METADEVICE_PATTERN_DEVICE not in metadevice.metadevice_type:
+            metadevice.metadevice_type.add(METADEVICE_PATTERN_DEVICE)
+            metadevice.name_devreg = metadevice.name_devreg or rule.name
+            metadevice.create_sensor = True
+            metadevice.make_name()
+        # Visible to the config flow and to the update loop, like the other metadevices.
+        self.metadevices.setdefault(metadevice.address, metadevice)
+        self.coordinator.devices.setdefault(metadevice.address, metadevice)
+        if source_device.address not in metadevice.metadevice_sources:
+            metadevice.metadevice_sources.insert(0, source_device.address)
 
     def update_metadevices(self) -> None:
         """

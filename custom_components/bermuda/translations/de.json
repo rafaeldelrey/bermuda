@@ -21,7 +21,8 @@
     "error": {
       "some_active": "Sie haben zumindest einige aktive Geräte, das ist gut.",
       "no_scanners": "Sie müssen einige Bluetooth-Scanner konfigurieren, bevor Bermuda funktionieren kann. \nESPHome bluetooth_proxy, Shelly bluetooth proxy oder ein lokaler Bluetooth-Adapter können Ihnen den Einstieg erleichtern.",
-      "no_devices": "Es werden keine Bluetooth-Geräte aktiv von Ihren Scannern gemeldet. \nSie müssen dies lösen, bevor Bermuda von Nutzen sein kann."
+      "no_devices": "Es werden keine Bluetooth-Geräte aktiv von Ihren Scannern gemeldet. \nSie müssen dies lösen, bevor Bermuda von Nutzen sein kann.",
+      "invalid_pattern_rules": "Ungültige Regeln: {error}"
     },
     "step": {
       "init": {
@@ -92,6 +93,16 @@
         },
         "data_description": {
           "scanner_info": "Lassen Sie es auf Null, um den globalen Standard zu akzeptieren, oder geben Sie eine Zahl ein, um den von diesem Scanner gemeldeten RSSI anzupassen. Negative Werte erhöhen die Entfernung, positive Werte verringern sie."
+        }
+      },
+      "patterndevices": {
+        "title": "Musterbasierte Geräte",
+        "description": "Verfolgt Geräte, deren Bluetooth-Adresse, Name oder Nutzdaten sich ständig ändern (ein Sensor, der alle paar Tage ersetzt wird, ein Tag, der seine Adresse rotiert). Jede Regel beschreibt, was alle Ausprägungen gemeinsam haben; jedes passende Gerät speist ein stabiles Gerät, sodass Entitäten und Training den Wechsel überstehen. Einen Namen und mindestens eine Bedingung angeben: local_name_regex oder service_uuid (16 Bit wie feed oder 128 Bit) mit optionalem service_data_prefix in Hex. Alle angegebenen Bedingungen müssen passen. Zwei physische Geräte, die zur selben Regel passen, werden als eines behandelt.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+        "data": {
+          "pattern_devices": "Regeln"
+        },
+        "data_description": {
+          "pattern_devices": "Eine Liste von Regeln (YAML). Leer lassen, um alle zu entfernen."
         }
       }
     }

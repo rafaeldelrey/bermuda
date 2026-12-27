@@ -50,6 +50,7 @@ from .const import (
     CONF_DEVICES,
     CONF_DEVTRACK_TIMEOUT,
     CONF_FMDN_MODE,
+    CONF_PATTERN_DEVICES,
     CONF_REFERENCE_TRACKERS,
     DEFAULT_DEVTRACK_TIMEOUT,
     DEFAULT_FMDN_MODE,
@@ -68,6 +69,7 @@ from .const import (
     METADEVICE_PRIVATE_BLE_DEVICE,
     METADEVICE_TYPE_FMDN_SOURCE,
     METADEVICE_TYPE_IBEACON_SOURCE,
+    METADEVICE_TYPE_PATTERN_SOURCE,
     MOVEMENT_STATE_MOVING,
     MOVEMENT_STATE_SETTLING,
     MOVEMENT_STATE_STATIONARY,
@@ -1390,6 +1392,24 @@ class BermudaDevice:
         reference_trackers = {normalize_address(addr) for addr in reference_trackers_option if isinstance(addr, str)}
         self.is_reference_tracker = self.address in reference_trackers
 
+    def process_pattern_rules(self, advertisementdata: AdvertisementData) -> None:
+        """
+        Attach this device to a pattern metadevice when its advertisement matches a rule.
+
+        Checked until the first match; a device that matched stays a source of that
+        metadevice until it is pruned. Nothing happens when no rules are configured.
+        """
+        if (
+            not self.options.get(CONF_PATTERN_DEVICES)
+            or self._is_scanner
+            or METADEVICE_TYPE_PATTERN_SOURCE in self.metadevice_type
+        ):
+            return
+        manager = self._coordinator.metadevice_manager
+        rule = manager.match_pattern_rule(advertisementdata.local_name, advertisementdata.service_data)
+        if rule is not None:
+            manager.register_pattern_source(self, rule)
+
     def process_advertisement(self, scanner_device: BermudaDevice, advertisementdata: AdvertisementData):
         """
         Add/Update a scanner/advert entry pair on this device, indicating a received advertisement.
@@ -1426,6 +1446,8 @@ class BermudaDevice:
                 self._metadevice_warned = True
             if not allow_processing:
                 return
+
+        self.process_pattern_rules(advertisementdata)
 
         if advert_tuple in self.adverts:
             # Device already exists, update it

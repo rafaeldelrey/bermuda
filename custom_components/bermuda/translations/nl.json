@@ -22,7 +22,8 @@
     "error": {
       "some_active": "Er zijn ten minste enkele actieve apparaten, dat is goed.",
       "no_scanners": "Je moet enkele Bluetooth-scanners configureren voordat Bermuda iets heeft om mee te werken. \nMet ESPhome bluetooth_proxy, Shelly bluetooth proxy of een lokale bluetooth adapter kun je aan de slag.",
-      "no_devices": "Er worden geen bluetooth-apparaten actief gemeld door uw scanners. \nDit moet eerst opgelost worden voordat Bermuda ergens mee kan helpen."
+      "no_devices": "Er worden geen bluetooth-apparaten actief gemeld door uw scanners. \nDit moet eerst opgelost worden voordat Bermuda ergens mee kan helpen.",
+      "invalid_pattern_rules": "Ongeldige regels: {error}"
     },
     "step": {
       "init": {
@@ -87,6 +88,16 @@
         },
         "data_description": {
           "scanner_info": "Laat op 0 staan om de globale waarde te gebruiken, of voer een ander getal in om de RSSI die door die scanner wordt gerapporteerd te compenseren. Pas aan totdat de geschatte afstand hierboven overeenkomt met de werkelijke afstand tussen die scanner en het geselecteerde zendapparaat. Negatieve waarden vergroten de afstand, positieve waarden verkleinen deze."
+        }
+      },
+      "patterndevices": {
+        "title": "Patroonapparaten",
+        "description": "Volgt apparaten waarvan het Bluetooth-adres, de naam of de gegevens steeds veranderen (een sensor die om de paar dagen wordt vervangen, een tag die zijn adres roteert). Elke regel beschrijft wat alle verschijningen gemeen hebben; elk passend apparaat voedt één stabiel apparaat, zodat entiteiten en training de wissel overleven. Geef een naam en minstens één voorwaarde: local_name_regex, of service_uuid (16-bit zoals feed, of 128-bit) met een optionele service_data_prefix in hex. Alle opgegeven voorwaarden moeten kloppen. Twee fysieke apparaten die op dezelfde regel passen, worden als één behandeld.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+        "data": {
+          "pattern_devices": "Regels"
+        },
+        "data_description": {
+          "pattern_devices": "Een lijst met regels (YAML). Leeg laten om alles te verwijderen."
         }
       }
     }

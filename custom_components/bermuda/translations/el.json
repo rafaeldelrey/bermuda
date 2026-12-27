@@ -21,7 +21,8 @@
     "error": {
       "some_active": "You have at least some active devices, this is good.",
       "no_scanners": "You need to configure some bluetooth scanners before Bermuda will have anything to work with. \nAny one of esphome bluetooth_proxy, Shelly bluetooth proxy or local bluetooth adaptor should get you started.",
-      "no_devices": "No bluetooth devices are actively being reported from your scanners. \nYou will need to solve this before Bermuda can be of much help."
+      "no_devices": "No bluetooth devices are actively being reported from your scanners. \nYou will need to solve this before Bermuda can be of much help.",
+      "invalid_pattern_rules": "Μη έγκυροι κανόνες: {error}"
     },
     "step": {
       "init": {
@@ -82,6 +83,16 @@
         },
         "data_description": {
           "scanner_info": "Αφήστε το στο μηδέν για να δεχτείτε την καθολική προεπιλογή ή εισάγετε έναν αριθμό μηδέν για να αντισταθμίσετε το rssi που αναφέρει αυτός ο ανιχνευτής. Προσαρμόστε μέχρι η εκτιμώμενη απόσταση παραπάνω να αντιστοιχεί στην πραγματική απόσταση μεταξύ του ανιχνευτή και της επιλεγμένης συσκευής. Αρνητικές τιμές θα αυξήσουν την απόσταση, θετικές θα τη μειώσουν."
+        }
+      },
+      "patterndevices": {
+        "title": "Συσκευές με μοτίβο",
+        "description": "Παρακολουθεί συσκευές των οποίων η διεύθυνση Bluetooth, το όνομα ή τα δεδομένα αλλάζουν συνεχώς (αισθητήρας που αντικαθίσταται κάθε λίγες μέρες, ετικέτα που αλλάζει διεύθυνση). Κάθε κανόνας περιγράφει τι έχουν κοινό όλες οι εκδοχές· κάθε συσκευή που ταιριάζει τροφοδοτεί μία σταθερή συσκευή, ώστε οι οντότητες και η εκπαίδευση να επιβιώνουν από την αλλαγή. Δώστε όνομα και τουλάχιστον μία συνθήκη: local_name_regex ή service_uuid (16-bit όπως feed ή 128-bit) με προαιρετικό service_data_prefix σε hex. Όλες οι συνθήκες πρέπει να ταιριάζουν. Δύο φυσικές συσκευές που ταιριάζουν στον ίδιο κανόνα θεωρούνται μία.\n\n```yaml\n- name: Dexcom G7\n  local_name_regex: \"^DXCM[0-9A-Za-z]+$\"\n- name: Tile tag\n  service_uuid: feed\n  service_data_prefix: \"0200\"\n```\n\n{error}",
+        "data": {
+          "pattern_devices": "Κανόνες"
+        },
+        "data_description": {
+          "pattern_devices": "Λίστα κανόνων (YAML). Αφήστε κενό για αφαίρεση όλων."
         }
       }
     }

@@ -30,6 +30,7 @@ from .const import (
     CONF_DEVTRACK_TIMEOUT,
     CONF_MAX_RADIUS,
     CONF_MAX_VELOCITY,
+    CONF_PATTERN_DEVICES,
     CONF_RECORDER_FRIENDLY,
     CONF_REF_POWER,
     CONF_REFERENCE_TRACKERS,
@@ -60,6 +61,7 @@ from .const import (
     METADEVICE_TYPE_FMDN_SOURCE,
     NAME,
 )
+from .pattern_rules import PatternRuleError, validate_rules
 from .util import mac_redact, normalize_address, rssi_to_metres
 
 if TYPE_CHECKING:
@@ -210,6 +212,7 @@ class BermudaOptionsFlowHandler(OptionsFlowWithConfigEntry):
                 "selectdevices": "Select Devices",
                 "calibration1_global": "Calibration 1: Global",
                 "calibration2_scanners": "Calibration 2: Scanner RSSI Offsets",
+                "patterndevices": "Pattern Devices",
             },
             description_placeholders=messages,
         )
@@ -260,6 +263,36 @@ class BermudaOptionsFlowHandler(OptionsFlowWithConfigEntry):
         }
 
         return self.async_show_form(step_id="globalopts", data_schema=vol.Schema(data_schema))
+
+    async def async_step_patterndevices(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """
+        Edit pattern device rules (pattern_rules.py).
+
+        Each rule is a mapping with a name and at least one condition:
+        local_name_regex, or service_uuid with an optional service_data_prefix (hex).
+        """
+        errors: dict[str, str] = {}
+        placeholders = {"error": ""}
+        rules = self.options.get(CONF_PATTERN_DEVICES) or []
+        if user_input is not None:
+            rules = user_input.get(CONF_PATTERN_DEVICES) or []
+            if isinstance(rules, dict):
+                rules = [rules]
+            try:
+                validate_rules(rules)
+            except PatternRuleError as err:
+                errors[CONF_PATTERN_DEVICES] = "invalid_pattern_rules"
+                placeholders["error"] = str(err)
+            else:
+                self.options[CONF_PATTERN_DEVICES] = rules
+                return await self._update_options()
+
+        return self.async_show_form(
+            step_id="patterndevices",
+            data_schema=vol.Schema({vol.Optional(CONF_PATTERN_DEVICES, default=rules): ObjectSelector()}),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
 
     async def async_step_selectdevices(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle a flow initialized by the user."""
