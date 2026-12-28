@@ -57,8 +57,6 @@ from .const import (
     CONF_ATTENUATION,
     CONF_DEVICES,
     CONF_DEVTRACK_TIMEOUT,
-    CONF_FMDN_EID_FORMAT,
-    CONF_FMDN_MODE,
     CONF_MAX_RADIUS,
     CONF_MAX_VELOCITY,
     CONF_RECORDER_FRIENDLY,
@@ -85,6 +83,7 @@ from .const import (
     PRUNE_TIME_INTERVAL,
     PRUNE_TIME_UNKNOWN_IRK,
     REPAIR_SCANNER_WITHOUT_AREA,
+    RUNTIME_OPTION_KEYS,
     SAVEOUT_COOLDOWN,
     SIGNAL_DEVICE_NEW,
     SIGNAL_SCANNERS_CHANGED,
@@ -279,20 +278,7 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
             # Anyway... if we DO have one, convert it to a plain dict so we can
             # serialise it properly when it goes into the device and scanner classes.
             for key, val in entry.options.items():
-                if key in (
-                    CONF_ATTENUATION,
-                    CONF_DEVICES,
-                    CONF_DEVTRACK_TIMEOUT,
-                    CONF_FMDN_EID_FORMAT,
-                    CONF_FMDN_MODE,
-                    CONF_MAX_RADIUS,
-                    CONF_MAX_VELOCITY,
-                    CONF_RECORDER_FRIENDLY,
-                    CONF_REF_POWER,
-                    CONF_SMOOTHING_SAMPLES,
-                    CONF_RSSI_OFFSETS,
-                    CONF_USE_UKF_AREA_SELECTION,
-                ):
+                if key in RUNTIME_OPTION_KEYS:
                     self.options[key] = val
 
         self.devices: dict[str, BermudaDevice] = {}
@@ -354,20 +340,7 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
 
         # Update options dict from config entry
         for key, val in entry.options.items():
-            if key in (
-                CONF_ATTENUATION,
-                CONF_DEVICES,
-                CONF_DEVTRACK_TIMEOUT,
-                CONF_FMDN_EID_FORMAT,
-                CONF_FMDN_MODE,
-                CONF_MAX_RADIUS,
-                CONF_MAX_VELOCITY,
-                CONF_RECORDER_FRIENDLY,
-                CONF_REF_POWER,
-                CONF_SMOOTHING_SAMPLES,
-                CONF_RSSI_OFFSETS,
-                CONF_USE_UKF_AREA_SELECTION,
-            ):
+            if key in RUNTIME_OPTION_KEYS:
                 self.options[key] = val
 
         # Update sensor interval if changed

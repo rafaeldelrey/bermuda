@@ -622,3 +622,22 @@ If you have any issues with this you need to open an issue here:
 {ISSUE_URL}
 -------------------------------------------------------------------
 """
+
+# Config entry options the coordinator copies into its runtime options, at start-up and on
+# every options change. One list, so the two places cannot drift apart; an option missing
+# here is saved by the options flow but never reaches the running code.
+RUNTIME_OPTION_KEYS: Final = (
+    CONF_ATTENUATION,
+    CONF_DEVICES,
+    CONF_DEVTRACK_TIMEOUT,
+    CONF_FMDN_EID_FORMAT,
+    CONF_FMDN_MODE,
+    CONF_MAX_RADIUS,
+    CONF_MAX_VELOCITY,
+    CONF_PATTERN_DEVICES,
+    CONF_RECORDER_FRIENDLY,
+    CONF_REF_POWER,
+    CONF_SMOOTHING_SAMPLES,
+    CONF_RSSI_OFFSETS,
+    CONF_USE_UKF_AREA_SELECTION,
+)

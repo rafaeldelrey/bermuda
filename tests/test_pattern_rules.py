@@ -262,3 +262,15 @@ async def test_options_flow_rejects_invalid_rules(
     assert result.get("errors") == {CONF_PATTERN_DEVICES: "invalid_pattern_rules"}
     assert result["description_placeholders"]["error"]
     assert CONF_PATTERN_DEVICES not in setup_bermuda_entry.options
+
+
+def test_runtime_options_include_pattern_devices(hass: HomeAssistant) -> None:
+    """An options change carries the pattern rules into the running coordinator."""
+    coordinator = _make_coordinator(hass)
+    coordinator.config_entry = SimpleNamespace(options={CONF_PATTERN_DEVICES: [TAG_RULE]})
+    device = coordinator._get_or_create_device("aa:bb:cc:dd:ee:ff")
+
+    coordinator.reload_options()
+
+    assert coordinator.options[CONF_PATTERN_DEVICES] == [TAG_RULE]
+    assert device.options[CONF_PATTERN_DEVICES] == [TAG_RULE]
