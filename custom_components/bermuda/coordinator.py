@@ -1192,6 +1192,22 @@ class BermudaDataUpdateCoordinator(DataUpdateCoordinator[Any]):
                 )
             return (False, current_stamps)
 
+        # A room that has its own scanner(s) is trained only while one of them hears the
+        # device. Without this, a capture taken while the room's scanner is offline (or
+        # out of range) fills the fingerprint with faint readings from neighbouring rooms
+        # and none from the room itself. Rooms without a scanner are trained as before.
+        room_scanners = {
+            normalize_address(scanner.address) for scanner in self._scanners if scanner.area_id == target_area_id
+        }
+        if room_scanners and room_scanners.isdisjoint(normalize_address(addr) for addr in rssi_readings):
+            if _LOGGER.isEnabledFor(logging.DEBUG):
+                _LOGGER.debug(
+                    "Training for %s: no fresh reading from a scanner in %s, waiting...",
+                    device.name,
+                    target_area_id,
+                )
+            return (False, current_stamps)
+
         # BUG 19 FIX: Only train if we have NEW advertisement data
         # Without this check, we'd re-read the same cached RSSI values multiple times,
         # causing over-confidence in the Kalman filter (many samples, but same data).
