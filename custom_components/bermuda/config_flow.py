@@ -26,6 +26,7 @@ from .const import (
     ADDR_TYPE_PRIVATE_BLE_DEVICE,
     BDADDR_TYPE_RANDOM_RESOLVABLE,
     CONF_ATTENUATION,
+    CONF_AUTO_LEARNING,
     CONF_DEVICES,
     CONF_DEVTRACK_TIMEOUT,
     CONF_MAX_RADIUS,
@@ -42,6 +43,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     CONF_USE_UKF_AREA_SELECTION,
     DEFAULT_ATTENUATION,
+    DEFAULT_AUTO_LEARNING,
     DEFAULT_DEVTRACK_TIMEOUT,
     DEFAULT_FMDN_MODE,
     DEFAULT_MAX_RADIUS,
@@ -255,6 +257,10 @@ class BermudaOptionsFlowHandler(OptionsFlowWithConfigEntry):
             vol.Optional(
                 CONF_USE_UKF_AREA_SELECTION,
                 default=self.options.get(CONF_USE_UKF_AREA_SELECTION, DEFAULT_USE_UKF_AREA_SELECTION),
+            ): bool,
+            vol.Optional(
+                CONF_AUTO_LEARNING,
+                default=self.options.get(CONF_AUTO_LEARNING, DEFAULT_AUTO_LEARNING),
             ): bool,
             vol.Optional(
                 CONF_RECORDER_FRIENDLY,

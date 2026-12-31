@@ -29,10 +29,12 @@
       "globalopts": {
         "title": "Options globales",
         "data": {
-          "recorder_friendly": "Mode Recorder-Friendly - Réduit la croissance de la base de données en désactivant les statistiques et en excluant les attributs par scanner de l'historique."
+          "recorder_friendly": "Mode Recorder-Friendly - Réduit la croissance de la base de données en désactivant les statistiques et en excluant les attributs par scanner de l'historique.",
+          "auto_learning": "Apprentissage automatique - Affiner automatiquement les empreintes des pièces pendant le suivi des appareils."
         },
         "data_description": {
-          "recorder_friendly": "Lorsqu'activé (par défaut), les capteurs de distance et RSSI ne génèrent pas de statistiques à long terme et les attributs par scanner sont exclus de la base de données du recorder. Cela réduit considérablement la taille de la base de données. Désactivez pour des graphiques d'historique complets et des statistiques à long terme (utile pour la calibration et le débogage)."
+          "recorder_friendly": "Lorsqu'activé (par défaut), les capteurs de distance et RSSI ne génèrent pas de statistiques à long terme et les attributs par scanner sont exclus de la base de données du recorder. Cela réduit considérablement la taille de la base de données. Désactivez pour des graphiques d'historique complets et des statistiques à long terme (utile pour la calibration et le débogage).",
+          "auto_learning": "Si désactivé, les empreintes proviennent uniquement de l'entraînement par bouton : rien n'est appris automatiquement, et les données déjà apprises automatiquement sont ignorées lors de la comparaison des pièces (elles sont conservées et réutilisées si vous réactivez l'option). Une pièce sans entraînement par bouton pour un appareil ne peut alors être choisie que par la distance."
         }
       },
       "patterndevices": {

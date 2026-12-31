@@ -28,6 +28,7 @@ from .const import (
     AUTO_LEARNING_MAX_VELOCITY,
     AUTO_LEARNING_MIN_CONFIDENCE,
     AUTO_LEARNING_SCANNERLESS_MIN_BUTTON_SAMPLES,
+    CONF_AUTO_LEARNING,
     CONF_MAX_RADIUS,
     CONF_REFERENCE_TRACKERS,
     CONF_USE_PHYSICAL_RSSI_PRIORITY,
@@ -41,6 +42,7 @@ from .const import (
     CROSS_FLOOR_MARGIN_BASE,
     CROSS_FLOOR_MIN_HISTORY,
     CROSS_FLOOR_STREAK,
+    DEFAULT_AUTO_LEARNING,
     DEFAULT_MAX_RADIUS,
     DEFAULT_USE_PHYSICAL_RSSI_PRIORITY,
     DISTANCE_INFINITE_SENTINEL,
@@ -111,6 +113,7 @@ from .const import (
     VIRTUAL_DISTANCE_SCALE,
 )
 from .correlation import AreaProfile, AutoLearningStats, RoomProfile, z_scores_to_confidence
+from .correlation.auto_data import set_auto_data_enabled
 from .filters import UnscentedKalmanFilter
 
 if TYPE_CHECKING:
@@ -618,6 +621,11 @@ class AreaSelectionHandler:
     def options(self) -> dict[str, Any]:
         """Access coordinator options."""
         return self.coordinator.options
+
+    @property
+    def auto_learning_enabled(self) -> bool:
+        """Return True when the options allow automatic fingerprint learning."""
+        return bool(self.options.get(CONF_AUTO_LEARNING, DEFAULT_AUTO_LEARNING))
 
     @property
     def correlations(self) -> dict[str, dict[str, AreaProfile]]:
@@ -1252,6 +1260,11 @@ class AreaSelectionHandler:
         if not other_readings:
             return
 
+        # Auto-learning switched off in the options: fingerprints come from button training only.
+        # Nothing is attempted, so nothing goes into the auto-learning statistics either.
+        if not self.auto_learning_enabled:
+            return
+
         # =====================================================================
         # Quality Filter: Feature 3 - Confidence Filter
         # Only learn from high-confidence area assignments to avoid polluting
@@ -1783,6 +1796,9 @@ class AreaSelectionHandler:
     def refresh_areas_by_min_distance(self) -> None:
         """Set area for ALL devices based on UKF+RoomProfile or min-distance fallback."""
         nowstamp = monotonic_time_coarse()
+
+        # Matching this cycle uses auto-learned data only while auto-learning is on.
+        set_auto_data_enabled(self.auto_learning_enabled)
 
         # Phase 0: Update scanner online/offline status before processing devices.
         # This must run ONCE per cycle, before any device iteration, so all devices

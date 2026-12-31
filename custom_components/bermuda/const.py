@@ -193,6 +193,10 @@ DEFAULT_RECORDER_FRIENDLY: Final = True  # Enabled by default; reduces DB writes
 # UKF (Unscented Kalman Filter) Area Selection - experimental multi-scanner fusion
 CONF_USE_UKF_AREA_SELECTION = "use_ukf_area_selection"
 DEFAULT_USE_UKF_AREA_SELECTION: Final = True  # Enabled by default; uses fingerprints when available
+# Auto-learning: when off, fingerprints come only from button training. Nothing is learned
+# automatically and auto-learned data already stored is ignored when matching.
+CONF_AUTO_LEARNING = "auto_learning"
+DEFAULT_AUTO_LEARNING: Final = True
 UKF_MIN_MATCH_SCORE: Final = 0.3  # Minimum match score (0-1) to consider a fingerprint match
 # FIX: FEHLER 3 - Lower threshold for RETAINING the current area (prevents aggressive fallback to min-distance)
 # When UKF winner matches current device.area_id, use this lower threshold instead of UKF_MIN_MATCH_SCORE.
@@ -628,6 +632,7 @@ If you have any issues with this you need to open an issue here:
 # here is saved by the options flow but never reaches the running code.
 RUNTIME_OPTION_KEYS: Final = (
     CONF_ATTENUATION,
+    CONF_AUTO_LEARNING,
     CONF_DEVICES,
     CONF_DEVTRACK_TIMEOUT,
     CONF_FMDN_EID_FORMAT,

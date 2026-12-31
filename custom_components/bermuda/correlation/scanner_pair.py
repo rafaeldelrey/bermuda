@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any, Self
 
 from custom_components.bermuda.const import AUTO_LEARNING_VARIANCE_FLOOR
+from custom_components.bermuda.correlation.auto_data import auto_data_enabled
 from custom_components.bermuda.filters.kalman import KalmanFilter
 
 # Kalman parameters tuned for RSSI delta tracking.
@@ -164,17 +165,17 @@ class ScannerPairCorrelation:
         """
         # Case 1: Only auto data available
         if not self._kalman_button.is_initialized:
-            if self._kalman_auto.is_initialized:
+            if self._auto_in_use:
                 return self._kalman_auto.estimate
             return 0.0
 
         # Case 2: Button data exists - use Clamped Fusion
         est_btn = self._kalman_button.estimate
-        est_auto = self._kalman_auto.estimate if self._kalman_auto.is_initialized else est_btn
+        est_auto = self._kalman_auto.estimate if self._auto_in_use else est_btn
 
         # Variance protection (division by zero prevention)
         var_btn = max(self._kalman_button.variance, 1e-6)
-        var_auto = max(self._kalman_auto.variance, 1e-6) if self._kalman_auto.is_initialized else var_btn
+        var_auto = max(self._kalman_auto.variance, 1e-6) if self._auto_in_use else var_btn
 
         # Standard Inverse Variance Weights (Bayes optimal)
         w_btn = 1.0 / var_btn
@@ -204,13 +205,13 @@ class ScannerPairCorrelation:
         the clamped fusion. This reflects the reduced uncertainty
         from having both user anchor and auto refinement.
         """
-        # Case 1: Only auto data
+        # Case 1: Only auto data (or none, which leaves the profile immature)
         if not self._kalman_button.is_initialized:
-            return self._kalman_auto.variance
+            return self._kalman_auto.variance if self._auto_in_use else self._kalman_button.variance
 
         # Case 2: Clamped Fusion - compute fused variance
         var_btn = max(self._kalman_button.variance, 1e-6)
-        var_auto = max(self._kalman_auto.variance, 1e-6) if self._kalman_auto.is_initialized else var_btn
+        var_auto = max(self._kalman_auto.variance, 1e-6) if self._auto_in_use else var_btn
 
         w_btn = 1.0 / var_btn
         w_auto = 1.0 / var_auto
@@ -247,7 +248,13 @@ class ScannerPairCorrelation:
 
         Simple sum of both filter sample counts.
         """
-        return self.auto_sample_count + self.button_sample_count
+        auto = self.auto_sample_count if auto_data_enabled() else 0
+        return auto + self.button_sample_count
+
+    @property
+    def _auto_in_use(self) -> bool:
+        """Return True when the auto filter has data and auto data is used for matching."""
+        return self._kalman_auto.is_initialized and auto_data_enabled()
 
     @property
     def has_button_training(self) -> bool:

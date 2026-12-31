@@ -29,10 +29,12 @@
       "globalopts": {
         "title": "Globale alternativer",
         "data": {
-          "recorder_friendly": "Recorder-vennlig modus - Reduserer databasevekst ved å deaktivere statistikk og ekskludere per-skanner-attributter fra historikk."
+          "recorder_friendly": "Recorder-vennlig modus - Reduserer databasevekst ved å deaktivere statistikk og ekskludere per-skanner-attributter fra historikk.",
+          "auto_learning": "Automatisk læring - Forbedre romavtrykk automatisk mens enheter spores."
         },
         "data_description": {
-          "recorder_friendly": "Når aktivert (standard), genererer avstands- og RSSI-sensorer ikke langtidsstatistikk og per-skanner-attributter ekskluderes fra recorder-databasen. Dette reduserer databasestørrelsen dramatisk. Deaktiver for fullstendige historikkgrafer og langtidsstatistikk (nyttig for kalibrering og feilsøking)."
+          "recorder_friendly": "Når aktivert (standard), genererer avstands- og RSSI-sensorer ikke langtidsstatistikk og per-skanner-attributter ekskluderes fra recorder-databasen. Dette reduserer databasestørrelsen dramatisk. Deaktiver for fullstendige historikkgrafer og langtidsstatistikk (nyttig for kalibrering og feilsøking).",
+          "auto_learning": "Når deaktivert kommer avtrykk bare fra knappetrening: ingenting læres automatisk, og automatisk lærte data som allerede er lagret ignoreres ved rommatching (de beholdes og brukes igjen hvis du aktiverer dette på nytt). Et rom uten knappetrening for en enhet kan da bare velges etter avstand."
         }
       },
       "patterndevices": {
